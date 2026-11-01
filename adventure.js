@@ -139,7 +139,8 @@ function decorateGameView() {
     });
   });
   $('main').querySelectorAll('.quest-list,.options,.shop-grid,.event-list').forEach((list,index)=>{
-    const rows=[...list.children];if(rows.length<=3)return;
+    const rows=[...list.children];
+    if(rows.some(row=>row.matches('.family-row')) || rows.length<=3)return;
     const key=`${char}:${view}:${index}`, id=`fold-${index}`;
     list.id=id;
     const toggle=document.createElement('button');toggle.className='list-toggle';toggle.type='button';toggle.setAttribute('aria-controls',id);
