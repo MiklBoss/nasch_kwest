@@ -27,8 +27,34 @@ function ranges(today, selected) {
   const earlierEnd = shift(previous,-1);
   return { start, previous, previousEnd, completedStart: previous, earlierStart: earlierEnd.slice(0,7) + '-01', earlierEnd };
 }
-function art(d) {
-  return drawQuestHero({...d, identity:char}, esc(heroes[d.hero]), char === 'p');
+const coatColors = {base:'#377d92', mint:'#52a78b', rose:'#cf7180'};
+const equipmentSymbols = {staff:'✦', lantern:'🏮', star:'★', crown:'♛'};
+
+function wardrobeImage(role) {
+  return `<img class="wardrobe-sprite" src="heroes/${char}-${role}.webp" width="440" height="627" alt="">`;
+}
+
+function wardrobePreview(d) {
+  const role = Object.hasOwn(heroes, d.hero) ? d.hero : 'scout';
+  const tint = d.coat === 'mint' || d.coat === 'rose'
+    ? `<img class="wardrobe-sprite wardrobe-tint" data-coat="${d.coat}" src="heroes/${char}-${role}-coat.webp" alt="">` : '';
+  return `<span class="wardrobe-figure">${wardrobeImage(role)}${tint}</span>`;
+}
+
+function equippedItems(d) {
+  const items = Object.entries(gear).map(([field, options]) => {
+    const item = options.find(([id]) => id === d[field]);
+    if (!item || item[0] === 'none') return '';
+    const [id, label] = item;
+    const icon = field === 'coat'
+      ? `<span aria-hidden="true" class="swatch" style="background:${coatColors[id]}"></span>`
+      : `<span aria-hidden="true" class="gear-symbol">${equipmentSymbols[id]}</span>`;
+    return `<li>${icon}${label}</li>`;
+  });
+  return `<ul class="equipped-items" aria-label="Обране спорядження">${items.join('')}</ul>`;
+}
+function profilePortrait(profile) {
+  return `<img class="profile-portrait portrait-${profile}" src="portraits/${profile}.webp" width="512" height="512" alt="">`;
 }
 function familyJourney(compact=false) {
   const goals=data.familyGoals || [];
@@ -38,7 +64,7 @@ function familyJourney(compact=false) {
   const contribution=c=>events.filter(e=>e.char===c).reduce((sum,e)=>sum+(Number(e.details.familySteps)||0),0);
   const total=Object.keys(names).reduce((sum,c)=>sum+contribution(c),0), remaining=Math.max(0,goal.target-total);
   const photo=/^https:\/\//i.test(goal.image)?`<img class="journey-photo" src="${esc(goal.image)}" alt="${esc(goal.name)}" loading="lazy" referrerpolicy="no-referrer">`:'';
-  return `<section class="family-journey ${compact?'compact':''}"><p class="eyebrow">Наша спільна мрія</p><h2>${esc(goal.name)}</h2>${photo}<p class="journey-result">${remaining?`Залишилось ${remaining} сімейних кроків`:'Ми це зробили! Обираємо дату разом.'}</p><progress max="${goal.target}" value="${Math.min(total,goal.target)}" aria-label="Прогрес сімейної цілі"></progress><p>${total} / ${goal.target} кроків · монети залишаються у вас</p>${compact?'':`<h2>Кожен крок важливий</h2>${Object.keys(names).map(c=>`<div class="family-row"><strong>${names[c]}</strong><span>${contribution(c)} кроків у спільну пригоду</span></div>`).join('')}<p class="muted">Перші три справи кожного за день наближають мрію. У подорож їдемо всі. Прогрес не згорає.</p>`}</section>`;
+  return `<section class="family-journey ${compact?'compact':''}"><p class="eyebrow">Наша спільна мрія</p><h2>${esc(goal.name)}</h2>${photo}<p class="journey-result">${remaining?`Залишилось ${remaining} сімейних кроків`:'Ми це зробили! Обираємо дату разом.'}</p><progress max="${goal.target}" value="${Math.min(total,goal.target)}" aria-label="Прогрес сімейної цілі"></progress><p>${total} / ${goal.target} кроків · монети залишаються у вас</p>${compact?'':`<h2>Кожен крок важливий</h2>${Object.keys(names).map(c=>`<div class="family-row"><strong>${profilePortrait(c)}${names[c]}</strong><span>${contribution(c)} кроків у спільну пригоду</span></div>`).join('')}<p class="muted">Перші три справи кожного за день наближають мрію. У подорож їдемо всі. Прогрес не згорає.</p>`}</section>`;
 }
 function achievements() {
   const completed=questsFor(char).filter(e=>e.key==='goal'||e.key.startsWith('goal:'));
@@ -58,7 +84,7 @@ function intro(d) {
   const floor=d.level*(d.level-1)*50, width=Math.max(0,Math.min(100,(d.xp-floor)/(d.level*100)*100));
   const title=(((data.cosmetics[char]||{}).title||[]).find(t=>t.id===d.title)||{}).name;
   const greetings = {scout:'Пригоди чекають!',mage:'Час творити дива!',builder:'Маю чудову ідею!',keeper:'Разом усе під силу!'};
-  return `<section class="intro role-${d.hero}"><div class="hero-summary"><p class="eyebrow">${esc(heroes[d.hero])}${title?' · '+esc(title):''}</p><h1>${esc(names[char])}</h1><p class="hero-greeting">${greetings[d.hero] || greetings.scout}</p><div class="stats"><div><strong>${d.level}</strong><span>рівень</span></div><div><strong>${d.xp}</strong><span>досвід</span></div><div><strong>${d.coins}</strong><span>монети</span></div></div><div class="track"><span style="width:${width}%"></span></div><p class="muted next">${nextText(d)}</p></div><button class="hero-stage" type="button" data-greet title="Привітатися з героєм" aria-label="Привітатися з героєм">${drawHeroBackdrop(d.hero)}${art(d)}<span class="hero-reaction" aria-hidden="true">Дай п’ять!</span></button></section>`;
+  return `<section class="intro role-${d.hero}"><div class="hero-summary"><p class="eyebrow">${esc(heroes[d.hero])}${title?' · '+esc(title):''}</p><h1>${esc(names[char])}</h1><p class="hero-greeting">${greetings[d.hero] || greetings.scout}</p><div class="stats"><div><strong>${d.level}</strong><span>рівень</span></div><div><strong>${d.xp}</strong><span>досвід</span></div><div><strong>${d.coins}</strong><span>монети</span></div></div><div class="track"><span style="width:${width}%"></span></div><p class="muted next">${nextText(d)}</p>${view==='hero'?equippedItems(d):''}</div><button class="hero-stage hero-stage-fantasy" type="button" data-greet title="Привітатися з героєм" aria-label="Привітатися з героєм">${drawHeroBackdrop(d.hero)}${view==='hero'?wardrobePreview(d):`<img class="fantasy-hero" src="heroes/${char}.webp" width="440" height="627" alt="">`}<span class="hero-reaction" aria-hidden="true">Дай п’ять!</span></button></section>`;
 }
 function questList(list,d) {
   return `<div class="quest-list">${list.map(q=>`<article class="quest ${d.done.includes(q.id)?'done':''}"><div class="body"><h3>${esc(q.name)}</h3><small>${d.done.includes(q.id)?'Виконано сьогодні':`+${q.xp} XP · +${q.xp} монет`}</small></div><button data-action="quest" data-key="${esc(q.id)}" title="${d.done.includes(q.id)?'Виконано':'Зарахувати виконання'}" aria-label="${d.done.includes(q.id)?'Виконано':'Виконати'}: ${esc(q.name)}" ${d.done.includes(q.id)||busy||!fresh?'disabled':''}>${d.done.includes(q.id)?'✓':'＋'}</button></article>`).join('')}</div>`;
@@ -71,8 +97,8 @@ function render() {
     const extra=d.quests.filter(q=>q.group==='extra');
     html=intro(d)+familyJourney(true)+`<h2>Твій день</h2>${questList(d.quests.filter(q=>q.group==='daily'),d)}${extra.length?`<h2>Обери свою пригоду</h2>${questList(extra,d)}`:''}${d.quests.some(q=>q.group==='goal')?`<h2>Крок до моєї цілі</h2>${questList(d.quests.filter(q=>q.group==='goal'),d)}`:''}`;
   } else if(view==='hero') {
-    html=intro(d)+`<h2>Обери персонажа</h2><div class="options hero-choices">${Object.entries(heroes).map(([id,name])=>`<button data-action="profile" data-field="hero" data-key="${id}" aria-pressed="${d.hero===id}">${art({...d,hero:id})}${name}</button>`).join('')}</div><div class="split">`;
-    Object.entries(gear).forEach(([field,items])=>{html+=`<section><h2>${{coat:'Одяг',tool:'Спорядження',badge:'Прикраса'}[field]}</h2><div class="options">${items.map(([id,name,level])=>`<button data-action="profile" data-field="${field}" data-key="${id}" aria-pressed="${d[field]===id}" ${d.level<level?'disabled':''}>${field==='coat'?`<span class="swatch" style="background:${{base:'#377d92',mint:'#52a78b',rose:'#cf7180'}[id]}"></span>`:''}${name}<small>${d.level<level?'Рівень '+level:d[field]===id?'Обрано':'Відкрито'}</small></button>`).join('')}</div></section>`;});
+    html=intro(d)+`<h2>Обери образ</h2><div class="options hero-choices">${Object.entries(heroes).map(([id,name])=>`<button data-action="profile" data-field="hero" data-key="${id}" aria-pressed="${d.hero===id}">${wardrobeImage(id)}<span>${name}</span></button>`).join('')}</div><div class="split">`;
+    Object.entries(gear).forEach(([field,items])=>{html+=`<section><h2>${{coat:'Одяг',tool:'Спорядження',badge:'Прикраса'}[field]}</h2><div class="options">${items.map(([id,name,level])=>`<button data-action="profile" data-field="${field}" data-key="${id}" aria-pressed="${d[field]===id}" ${d.level<level?'disabled':''}>${field==='coat'?`<span class="swatch" style="background:${coatColors[id]}"></span>`:''}${name}<small>${d.level<level?'Рівень '+level:d[field]===id?'Обрано':'Відкрито'}</small></button>`).join('')}</div></section>`;});
     html+='</div>';
     const titles=(data.cosmetics[char]||{}).title||[];
     if(titles.length) html+=`<h2>Титули</h2><div class="options">${titles.map(t=>`<button data-action="profile" data-field="title" data-key="${esc(t.id)}" aria-pressed="${d.title===t.id}" ${d.level<t.requiredLevel?'disabled':''}>${esc(t.name)}<small>${d.level<t.requiredLevel?'Рівень '+t.requiredLevel:d.title===t.id?'Обрано':'Відкрито'}</small></button>`).join('')}</div>`;
@@ -140,7 +166,7 @@ function decorateGameView() {
   });
   $('main').querySelectorAll('.quest-list,.options,.shop-grid,.event-list').forEach((list,index)=>{
     const rows=[...list.children];
-    if(rows.some(row=>row.matches('.family-row')) || rows.length<=3)return;
+    if(list.matches('.hero-choices') || rows.some(row=>row.matches('.family-row')) || rows.length<=3)return;
     const key=`${char}:${view}:${index}`, id=`fold-${index}`;
     list.id=id;
     const toggle=document.createElement('button');toggle.className='list-toggle';toggle.type='button';toggle.setAttribute('aria-controls',id);

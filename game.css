@@ -94,6 +94,16 @@ small,.muted,.stats span,footer,.empty,[data-theme=dark] small,[data-theme=dark]
 .hero-stage:hover,[data-theme=dark] .hero-stage:hover {background:transparent;}
 .hero-stage:active {transform:none;}
 .hero-stage .hero-art {width:100%;height:100%;max-width:330px;position:relative;filter:drop-shadow(0 10px 0 #00000016);}
+.hero-stage.hero-stage-fantasy {height:395px;}
+.fantasy-hero {display:block;width:100%;height:100%;min-height:0;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 10px 12px #0d101a38);pointer-events:none;}
+.profile-portrait {display:block;object-fit:cover;flex-shrink:0;}
+.portrait-a {--portrait-border:var(--game-lilac);}
+.portrait-s {--portrait-border:var(--game-mint);}
+.portrait-m {--portrait-border:var(--game-coral);}
+.portrait-p {--portrait-border:#88cce7;}
+.hero-stage .profile-portrait {width:min(88%,290px);height:auto;aspect-ratio:1;border:3px solid var(--portrait-border);border-radius:20px;box-shadow:0 12px 26px #0d101a45;}
+.family-row strong {display:flex;align-items:center;gap:10px;}
+.family-row .profile-portrait {width:40px;height:40px;border-radius:50%;border:2px solid var(--portrait-border);}
 .hero-backdrop {position:absolute;width:125%;height:100%;inset:0 auto;z-index:-1;pointer-events:none;overflow:hidden;}
 .hero-reaction {position:absolute;right:5%;top:10%;padding:9px 12px;background:#ffce70;color:#283049;border:3px solid #293043;border-radius:8px;opacity:0;transform:rotate(8deg) scale(.8);pointer-events:none;}
 .cheering .hero-reaction {opacity:1;transform:rotate(8deg) scale(1);}
@@ -116,9 +126,18 @@ small,.muted,.stats span,footer,.empty,[data-theme=dark] small,[data-theme=dark]
 .options {gap:12px;}
 .options button {border-width:2px;box-shadow:0 3px 0 #00000012;}
 .options button[aria-pressed=true],[data-theme=dark] .options button[aria-pressed=true] {color:var(--game-text);background:var(--game-raised);border-color:var(--game-mint);}
-.hero-choices {grid-template-columns:repeat(3,minmax(0,1fr));}
+.hero-choices {grid-template-columns:repeat(4,minmax(0,1fr));}
+.wardrobe-figure {position:relative;display:block;width:100%;height:100%;min-height:0;isolation:isolate;pointer-events:none;}
+.wardrobe-sprite {display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;}
+.wardrobe-tint {position:absolute;inset:0;mix-blend-mode:color;}
+.wardrobe-tint[data-coat="rose"] {filter:hue-rotate(184deg);}
+.hero-choices .wardrobe-sprite {height:190px;margin:0 auto 8px;pointer-events:none;}
+.hero-choices button>span {display:block;overflow-wrap:anywhere;}
+.equipped-items {display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:0;list-style:none;}
+.equipped-items li {display:flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--game-line);border-radius:8px;font-size:12px;}
+.equipped-items .swatch {width:12px;height:12px;margin:0;}
+.gear-symbol {color:var(--game-gold);line-height:1;}
 .hero-choices button {padding:10px 6px 18px;position:relative;font-size:16px;}
-.hero-choices .hero-art {height:180px;max-width:210px;margin:auto;}
 .hero-choices button[aria-pressed=true]::after {content:'✓';position:absolute;top:10px;right:10px;background:var(--game-mint);color:var(--game-bg);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;}
 .options button small {font-size:12px;line-height:1.4;}
 .hero-choices button:nth-child(2) {border-top-color:var(--game-lilac);}
@@ -151,6 +170,8 @@ footer {max-width:1080px;}
   .hero-stage .hero-cape {animation:cape-sway 5s ease-in-out infinite;transform-origin:177px 190px;}
   .hero-stage:hover .hero-hand,.hero-stage.cheering .hero-hand {animation:hero-wave .5s ease-in-out 3;transform-origin:136px 210px;}
   .hero-stage.cheering .hero-body {animation:hero-celebrate .6s ease-in-out 2;}
+  .hero-stage.cheering .fantasy-hero, .hero-stage.cheering .wardrobe-figure {animation:fantasy-gleam .6s ease-in-out 2;}
+  @keyframes fantasy-gleam {50% {filter:brightness(1.13) drop-shadow(0 10px 12px #0d101a38);}}
   .hero-reaction {transition:opacity .15s,transform .15s;}
   .quest.done {animation:quest-flash .5s ease-out;}
   @keyframes hero-breathe {50% {transform:translateY(-5px) rotate(1deg);}}
@@ -175,6 +196,7 @@ footer {max-width:1080px;}
   .hero-greeting {font-size:14px;line-height:1.4;margin-bottom:14px;}
   .eyebrow {font-size:10px;}
   .hero-stage,[data-theme=dark] .hero-stage {height:255px;}
+  .hero-stage.hero-stage-fantasy {height:285px;}
   .hero-stage .hero-art {width:116%;max-width:none;}
   .hero-backdrop {width:112%;}
   .hero-reaction {right:0;top:4%;font-size:12px;padding:5px;}
@@ -188,9 +210,9 @@ footer {max-width:1080px;}
   .quest h3 {font-size:14px;}
   .quest small {font-size:11px;}
   .quest button {width:40px;min-height:42px;}
-  .hero-choices {gap:7px;grid-template-columns:repeat(3,minmax(0,1fr));}
+  .hero-choices {gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));}
   .hero-choices button {font-size:12px;padding:8px 2px 12px;}
-  .hero-choices .hero-art {height:125px;}
+  .hero-choices .wardrobe-sprite {height:156px;}
   .hero-choices button[aria-pressed=true]::after {width:20px;height:20px;top:4px;right:4px;font-size:12px;}
   .options {gap:7px;}
   .shop-grid {grid-template-columns:1fr;}

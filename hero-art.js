@@ -9,7 +9,7 @@ function drawQuestHero(d, label, father) {
   const skin = '#f6c297';
   const eyes = {scout:'#29968e',mage:'#7961c3',builder:'#a66732',keeper:'#388ab2'}[role];
   const identity=d.identity || (father?'p':'a');
-  const hair = {a:'#a55c30',s:'#403454',m:'#704337',p:'#644738'}[identity];
+  const hair = {a:'#342329',s:'#90613c',m:'#dba857',p:'#302421'}[identity];
   const hairShape = identity==='a'
     ? `<path d="M128 85Q83 92 90 147l-17 40 30-7 23-39m94-55q43 8 40 59l18 36-31-8-21-33" fill="${hair}"/><path d="m94 140 22 5m122-6 20-6" stroke="#65dfc2" stroke-width="10"/>`
     : identity==='s'
@@ -17,7 +17,7 @@ function drawQuestHero(d, label, father) {
     : identity==='m'
     ? `<path d="M125 85Q99 109 112 160l19 24 12-37h62l16 30 24-22q12-49-26-72Z" fill="${hair}"/><circle cx="239" cy="98" r="24" fill="${hair}"/>` : '';
   const face = father
-    ? `<path d="M128 140q2 42 49 45 48-6 49-45l-22 14-25 9-24-9Z" fill="${hair}"/><path d="m153 162 25 7 25-7q-23 27-50 0Z" fill="#fff4df" stroke-width="3"/>`
+    ? `<path d="M156 159q21 13 43-1" fill="none" stroke="#754638" stroke-width="3"/>`
     : `<path d="M155 157q23 10 47-2-8 32-32 17Z" fill="#5d3542" stroke-width="3"/><path d="m162 159 33-1-6 9-24-1Z" fill="#fffdf1" stroke="none"/><path d="M172 173q8-7 16-3" stroke="#ff8da0" stroke-width="5"/><ellipse cx="132" cy="146" rx="10" ry="5" fill="#ef937f" stroke="none"/><ellipse cx="216" cy="145" rx="10" ry="5" fill="#ef937f" stroke="none"/>`;
   const headwear = {
     scout: `<path d="M116 82q8-62 64-58 46 5 63 65l-59-17Z" fill="${trim}"/><path d="M103 85q75-39 151 0l-2 14q-66-24-147 6Z" fill="#e9aa44"/><path d="m198 48 9 28" stroke="#fff0b0" stroke-width="8"/><path d="M135 86h81" stroke="#664737" stroke-width="12"/><rect x="135" y="73" width="33" height="27" rx="10" fill="#74d4e1"/><rect x="178" y="72" width="33" height="27" rx="10" fill="#74d4e1"/><path d="m141 78 18 14m25-14 17 13" stroke="#dbffff" stroke-width="4"/>`,
