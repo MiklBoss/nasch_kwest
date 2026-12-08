@@ -22,7 +22,9 @@ const heroes = {
 };
 
 const storagePrefix = window.familyQuestDemo ? 'fq-demo-' : 'fq-';
-let data, char = localStorage.getItem(storagePrefix+'profile') || 'a', view = 'today', period = 'week', busy = false, fresh = false;
+const purchaseLink = new URLSearchParams(location.search);
+let requestedPurchase = purchaseLink.get('purchase');
+let data, char = localStorage.getItem(storagePrefix+'profile') || 'a', view = purchaseLink.get('view')==='shop' ? 'shop' : 'today', period = 'week', busy = false, fresh = false;
 let confirmedData, stateEpoch = 0, questSending = false, syncInFlight = null;
 let questQueue = [];
 try { questQueue = JSON.parse(sessionStorage.getItem(storagePrefix+'quest-outbox') || '[]').map(q => ({...q, status:'uncertain'})); } catch {}
@@ -191,6 +193,11 @@ function render() {
   else html=renderShop(d);
   $('main').innerHTML=html;
   $('main').dataset.view=view;
+  if (view === 'shop' && requestedPurchase) {
+    const row = document.getElementById('purchase-' + requestedPurchase);
+    requestedPurchase = null;
+    requestAnimationFrame(()=>(row || $('family-purchases'))?.scrollIntoView());
+  }
   if(busy||!fresh)$('main').querySelectorAll('[data-action]').forEach(b=>b.disabled=true);
   if(questQueue.length)$('main').querySelectorAll('[data-action]:not([data-action="quest"])').forEach(b=>b.disabled=true);
   foldLists();
@@ -331,9 +338,11 @@ function renderFamily(d) {
 function renderShop(d) {
   const notice = shopNotice && shopNotice.char===char ? `<div class="notice ${shopNotice.kind}" role="status">${icon(shopNotice.kind==='ok'?'check':shopNotice.kind==='bad'?'x':'hourglass')}<p>${esc(shopNotice.text)}</p></div>` : '';
   let html = `<section class="panel shop-hero">${drawShopBanner()}<div class="shop-head"><div><p class="eyebrow">${icon('shop')}${gameText("Лавка експедиції")}</p><h1>${gameText("Крамниця")}</h1></div><ul class="stat-chips wallet" aria-label="${gameText("Мій гаманець")}"><li class="stat-coins">${icon('coin')}<strong>${d.coins}</strong> ${coinsWord(d.coins)}</li><li class="stat-level">${icon('level')}${levelValue(d.level)}</li></ul></div></section>${notice}`;
-  html += `<div class="section-head">${icon('coin')}<div><h2>${gameText("Пригоди за монети")}</h2><p>${gameText("Ціна — за кожного учасника. Батьки підтверджують видачу.")}</p></div></div><div class="shop-grid">${data.shop.map(item=>{
+  html += familyPurchaseHistory(data.events,char,data.purchasePush);
+  if (!data.purchaseApproval) html += `<p class="notice">${purchaseText('newServer')}</p>`;
+  html += `<div class="section-head">${icon('coin')}<div><h2>${gameText("Пригоди за монети")}</h2></div></div><div class="shop-grid">${data.shop.map(item=>{
     const short = item.xp_cost-d.coins, saving = isPending('buy', item.id);
-    return `<article class="item"><span class="reward-icon" aria-hidden="true">${esc(item.icon)}</span><h3>${esc(gameContentText(item.name))}</h3><p class="price"><span class="coins">${icon('coin')}${item.xp_cost} ${coinsWord(item.xp_cost)}</span>${gameText("за учасника")}</p><p class="price">${short>0?`<span class="req short">${icon('x')}${gameText("Тобі не вистачає")} ${short} ${coinsWord(short)}</span>`:`<span class="req ok">${icon('check')}${gameText("Тобі вистачає")}</span>`}<span class="req info">${icon('level')}${gameText("Без вимог до рівня")}</span></p><div class="item-actions"><button type="button" class="${saving?'':'primary'}" data-action="buy" data-key="${item.id}">${saving?`${icon('hourglass')}${gameText("Зберігається…")}`:`${icon('people')}${gameText("Обрати учасників")}`}</button></div></article>`;
+    return `<article class="item"><span class="reward-icon" aria-hidden="true">${esc(item.icon)}</span><h3>${esc(gameContentText(item.name))}</h3><p class="price"><span class="coins">${icon('coin')}${item.xp_cost} ${coinsWord(item.xp_cost)}</span>${gameText("за учасника")}</p><p class="price">${short>0?`<span class="req short">${icon('x')}${gameText("Тобі не вистачає")} ${short} ${coinsWord(short)}</span>`:`<span class="req ok">${icon('check')}${gameText("Тобі вистачає")}</span>`}<span class="req info">${icon('level')}${gameText("Без вимог до рівня")}</span></p><div class="item-actions"><button type="button" class="${saving?'':'primary'}" data-action="buy" data-key="${item.id}" ${data.purchaseApproval?"":"disabled"}>${saving?`${icon('hourglass')}${gameText("Зберігається…")}`:`${icon('people')}${gameText("Обрати учасників")}`}</button></div></article>`;
   }).join('')}</div>`;
   html += `<div class="section-head">${icon('gift')}<div><h2>${gameText("Нагороди за рівні")}</h2><p>${gameText("Відкриваються з рівнем. Запит отримують дорослі.")}</p></div></div><div class="shop-grid">${[3,5,8,10].map((level,i)=>{
     const requested = d.rewards[i], locked = d.level<level, saving = isPending('reward', i);
@@ -341,7 +350,7 @@ function renderShop(d) {
     return `<article class="item ${locked&&!requested?'locked':''}"><span class="reward-icon" aria-hidden="true">${icon(locked?'lock':'gift')}</span><h3>${esc(rewardNames[char][i])}</h3><p class="price"><span class="req info">${icon('level')}${gameText("Рівень")} ${level}</span>${req}</p><div class="item-actions"><button type="button" class="${requested||locked||saving?'':'primary'}" data-action="reward" data-key="${i}" ${requested||locked?'disabled':''}>${saving?`${icon('hourglass')}${gameText("Зберігається…")}`:requested?gameText('Запит надіслано'):locked?`${icon('lock')}${gameText("Ще закрито")}`:gameText('Надіслати запит')}</button></div></article>`;
   }).join('')}</div>`;
   const adult = ['m','p'].includes(char);
-  const requests=data.events.filter(e=>['purchase','reward'].includes(e.kind)&&(adult||e.char===char||(e.details.participants||[]).includes(char)));
+  const requests=data.events.filter(e=>e.kind==='reward'&&(adult||e.char===char));
   html += `<div class="section-head">${icon('hourglass')}<div><h2>${gameText("Запити на нагороди")}</h2><p>${adult?gameText('Ти бачиш запити всієї родини й можеш позначити видачу.'):gameText('Тут видно, що вже видали дорослі.')}</p></div></div>`;
   html += requests.length ? `<ul class="requests">${requests.slice(-20).reverse().map(e=>{const done=data.events.some(x=>x.kind==='fulfilled'&&x.key===e.id);const people=e.details.participants||[e.char];const saving=isPending('fulfill',e.id);return `<li><div><span class="who">${esc(people.map(c=>names[c]).join(', '))}: ${esc(gameContentText(e.details.name))}</span>${e.details.charges?`<small>${e.details.planned?gameText('Заплановано батьками · без списання'):people.map(c=>`${esc(names[c])}: ${e.details.charges[c]} ${coinsWord(e.details.charges[c])}`).join(' · ')}</small>`:''}<span class="status-chip ${done?'done':'wait'}">${icon(done?'check':'hourglass')}${done?gameText('Видано'):gameText('Очікує на дорослого')}</span></div>${!done&&adult?`<button type="button" data-action="fulfill" data-key="${esc(e.id)}">${saving?`${icon('hourglass')}${gameText("Зберігається…")}`:gameText('Позначити: видано')}</button>`:''}</li>`;}).join('')}</ul>` : gameText('<p class="empty">Запитів поки немає.</p>');
   return html;
@@ -570,6 +579,7 @@ async function mutate(button){
     if(!tokens[c]&&!await login(c))return;
     let purchase = {};
     if(action==='buy'){
+      if (!data.purchaseApproval) return;
       const item=data.shop.find(i=>String(i.id)===key);
       purchase=await chooseParticipants(item,c);if(!purchase)return;
       purchase.consents={};
@@ -579,29 +589,38 @@ async function mutate(button){
     }
     if(action==='quest'&&data.chars[c].quests.find(q=>q.id===key)?.group==='goal'&&!await confirmAction(gameText('Велику ціль досягнуто?'),gameText('Нагороду за цю ціль можна отримати один раз.')))return;
     if(action==='reward'&&!await confirmAction(rewardNames[c][Number(key)],gameText('Надіслати запит на нагороду дорослим?')))return;
+    if (action === 'approve_purchase' || action === 'reject_purchase') {
+      const entry = data.events.find(event=>event.id===key && event.kind==='purchase_request');
+      if (!entry || !purchaseAdult(c)) return;
+      if (!await confirmAction(gameContentText(entry.details.name),purchaseText(action==='approve_purchase'?'approveConfirm':'rejectConfirm'))) return;
+    }
     pendingAction={char:c,action,key:String(key),field};
-    if(['buy','reward','fulfill'].includes(action))shopNotice={char:c,kind:'wait',text:gameText('Зберігається… Дочекайся підтвердження.')};
+    if(purchaseShopActions.includes(action))shopNotice={char:c,kind:'wait',text:gameText('Зберігається… Дочекайся підтвердження.')};
     render();
     const storageKey=storagePrefix+'pending:'+c;
     const fingerprint=JSON.stringify([action,key,field||'',data.today,purchase.participants||[],!!purchase.planned]);
     const pending=JSON.parse(sessionStorage.getItem(storageKey)||'null');
     const id=pending&&pending.fingerprint===fingerprint?pending.id:crypto.randomUUID();
     sessionStorage.setItem(storageKey,JSON.stringify({fingerprint,id}));
-    const payload=()=>({action,char:c,key,field,value:key,token:tokens[c],id,...purchase});
+    const serverAction = action==='buy' && !purchase.planned ? 'request_purchase' : action;
+    const payload=()=>({action:serverAction,char:c,key,field,value:key,token:tokens[c],id,...purchase});
     let result=await request(payload());
     if(result.auth){delete tokens[c];if(!await login(c))return;result=await request(payload());}
     if(result.consent){if(!await login(result.consent))return;purchase.consents[result.consent]=tokens[result.consent];result=await request(payload());}
-    if(!result.ok){sessionStorage.removeItem(storageKey);throw Error(result.error||gameText('Не вдалося зберегти'));}
+    if(!result.ok){sessionStorage.removeItem(storageKey);throw Error(result.error==='Рішення щодо цього запиту вже прийнято'?purchaseText('alreadyDecided'):result.error||gameText('Не вдалося зберегти'));}
     sessionStorage.removeItem(storageKey);
     stateEpoch++;
     if(result.state)acceptState(result.state);else await sync();
     const itemName=action==='buy'?(data.shop.find(i=>String(i.id)===key)||{}).name:action==='reward'?rewardNames[c][Number(key)]:'';
-    if(action==='buy')shopNotice={char:c,kind:'ok',text:result.duplicate?gameText('Цей запит уже збережено раніше.'):`${gameText("Готово!")} «${gameContentText(itemName)}» — ${gameText("запит надіслано дорослим.")} ${purchase.planned?gameText('Без списання монет.'):gameText('Монети списано за учасників.')}`};
+    if(action==='buy')shopNotice={char:c,kind:'ok',text:result.duplicate?gameText('Цей запит уже збережено раніше.'):`${gameText("Готово!")} «${gameContentText(itemName)}» — ${gameText("запит надіслано дорослим.")} ${purchase.planned?gameText('Без списання монет.'):purchaseText('requestSaved')}`};
     if(action==='reward')shopNotice={char:c,kind:'ok',text:result.duplicate?gameText('Цей запит уже збережено раніше.'):`${gameText("Запит на")} «${gameContentText(itemName)}» ${gameText("надіслано дорослим.")}`};
+    if (action==='approve_purchase' || action==='reject_purchase') {
+      shopNotice={char:c,kind:'ok',text:result.duplicate?gameText('Уже збережено'):purchaseText(action==='approve_purchase'?'approvedInfo':'rejectedInfo')};
+    }
     if(action==='fulfill')shopNotice={char:c,kind:'ok',text:gameText('Позначено: нагороду видано.')};
     toast(result.duplicate?gameText('Уже збережено'):action==='quest'?gameText('Ще один крок у твоїй пригоді!'):action==='profile'?(roleHint?gameText('Образ збережено. ')+roleHint:gameText('Образ збережено')):gameText('Збережено'));roleHint='';
     celebrate=action==='quest'&&!result.duplicate;
-  }catch(e){if(['buy','reward','fulfill'].includes(action))shopNotice={char:c,kind:'bad',text:`${gameText("Не вийшло:")} ${gameContentText(e.message)}`};toast(e.name==='AbortError'?gameText('Відповідь затрималась. Онови дані перед повторною спробою.'):gameContentText(e.message));await sync();}
+  }catch(e){if(purchaseShopActions.includes(action))shopNotice={char:c,kind:'bad',text:`${gameText("Не вийшло:")} ${gameContentText(e.message)}`};toast(e.name==='AbortError'?gameText('Відповідь затрималась. Онови дані перед повторною спробою.'):gameContentText(e.message));await sync();}
   finally{pendingAction=null;if(shopNotice&&shopNotice.kind==='wait')shopNotice=null;busy=false;render();if(celebrate&&char===c)greetHero();}
 }
 
@@ -644,7 +663,8 @@ function wardrobeAction(button) {
 }
 $('main').addEventListener('click',e=>{
   const button=e.target.closest('button');if(!button||button.disabled)return;
-  if(button.dataset.wardrobe)wardrobeAction(button);
+  if(button.dataset.push)changeFamilyPush(button.dataset.push==='on');
+  else if(button.dataset.wardrobe)wardrobeAction(button);
   else if(button.hasAttribute('data-greet'))greetHero();
   else if(button.dataset.goto){view=button.dataset.goto;render();scrollTo({top:0});$('main').focus({preventScroll:true});}
   else if(button.dataset.period){period=button.dataset.period;render();}

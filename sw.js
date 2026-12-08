@@ -1,5 +1,5 @@
-const CACHE = 'familyquest-expedition-3';
-const SHELL = ['./', './index.html', './expedition.css', './language.js', './world-art.js', './hero-fit.js', './wardrobe.js', './heroes/hero-layers.json', './adventure.js', './config.js', './demo.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
+const CACHE = 'familyquest-expedition-4';
+const SHELL = ['./', './index.html', './expedition.css', './language.js', './world-art.js', './hero-fit.js', './wardrobe.js', './heroes/hero-layers.json', './adventure.js', './purchase-ui.js', './config.js', './demo.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
   './fonts/nunito-cyrillic-wght-normal.woff2', './fonts/nunito-latin-wght-normal.woff2',
   './fonts/alegreya-cyrillic-700-normal.woff2', './fonts/alegreya-latin-700-normal.woff2',
   './fonts/alegreya-cyrillic-800-normal.woff2', './fonts/alegreya-latin-800-normal.woff2',
@@ -38,4 +38,25 @@ self.addEventListener('fetch', event => {
       return (await cache.match(isAppPage ? './index.html' : request)) || Response.error();
     }
   })());
+});
+
+self.addEventListener('push', event => {
+  let data;
+  try { data = event.data?.json(); } catch {}
+  const id = typeof data?.id === 'string' && /^[a-zA-Z0-9-]{8,80}$/.test(data.id) ? data.id : '';
+  event.waitUntil(self.registration.showNotification(data?.title || 'Сімейна гра', {
+    body: data?.body || 'Новий запит на покупку.',
+    icon: new URL('./icon-192.png', self.registration.scope).href,
+    tag: 'family-purchase-' + id,
+    data: { id }
+  }));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const url = new URL('./index.html', self.registration.scope);
+  url.searchParams.set('view','shop');
+  if (event.notification.data?.id) url.searchParams.set('purchase',event.notification.data.id);
+  // Open a separate view so an existing game with unsaved inputs stays available.
+  event.waitUntil(self.clients.openWindow(url.href));
 });
