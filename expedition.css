@@ -2,12 +2,12 @@
    Світла тема: денна карта на пергаменті. Темна: той самий світ при ліхтарі.
    Логіка гри живе в adventure.js; тут лише вигляд. */
 
-@font-face{font-family:"Nunito";font-style:normal;font-weight:200 1000;font-display:swap;src:url(nunito-cyrillic-wght-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:"Nunito";font-style:normal;font-weight:200 1000;font-display:swap;src:url(nunito-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Alegreya";font-style:normal;font-weight:700;font-display:swap;src:url(alegreya-cyrillic-700-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:"Alegreya";font-style:normal;font-weight:700;font-display:swap;src:url(alegreya-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Alegreya";font-style:normal;font-weight:800;font-display:swap;src:url(alegreya-cyrillic-800-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:"Alegreya";font-style:normal;font-weight:800;font-display:swap;src:url(alegreya-latin-800-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Nunito";font-style:normal;font-weight:200 1000;font-display:swap;src:url(fonts/nunito-cyrillic-wght-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Nunito";font-style:normal;font-weight:200 1000;font-display:swap;src:url(fonts/nunito-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Alegreya";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/alegreya-cyrillic-700-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Alegreya";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/alegreya-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Alegreya";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/alegreya-cyrillic-800-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Alegreya";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/alegreya-latin-800-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
 /* ---------- Палітра ---------- */
 :root{
@@ -170,13 +170,15 @@ html[data-theme=dark] .track>span{background:linear-gradient(90deg,#3e8f69,#86c9
 .hero-reaction{position:absolute;right:2%;top:8%;padding:6px 12px;border-radius:14px 14px 14px 4px;background:var(--card);color:var(--ink);border:2px solid var(--gold);font-weight:900;font-size:14px;opacity:0;transform:translateY(6px) scale(.9);pointer-events:none;z-index:3;box-shadow:var(--shadow)}
 .cheering .hero-reaction{opacity:1;transform:none}
 .figure{display:block;position:relative;width:100%;height:100%;container-type:size}
-.figure>*{position:absolute;left:50%;bottom:0;height:100%;width:auto;aspect-ratio:440/627;max-width:100%;transform:translateX(-50%);object-fit:contain}
+.figure>*{position:absolute;left:50%;bottom:0;width:min(100cqw,calc(100cqh * var(--arn,.7018)));height:auto;aspect-ratio:var(--ar,440/627);transform:translateX(-50%);object-fit:fill}
+.figure.fitting .figure-layer{visibility:hidden}
+.figure-front{filter:saturate(.9)}
 .figure>svg{overflow:visible}
 .figure-art{filter:drop-shadow(0 8px 10px #0d101a40)}
 .figure-tint{mix-blend-mode:color;opacity:.62;pointer-events:none}
 .figure-tint[data-coat=rose]{filter:hue-rotate(184deg)}
 .figure.art-missing .figure-art{visibility:hidden}
-.figure .portrait-fallback{position:absolute;left:50%;top:30%;width:60%;max-width:160px;aspect-ratio:1;height:auto;transform:translateX(-50%);border-radius:50%;border:3px solid var(--gold);object-fit:cover}
+.figure .portrait-fallback{position:absolute;left:50%;top:30%;bottom:auto;width:60%;max-width:160px;aspect-ratio:1;height:auto;transform:translateX(-50%);border-radius:50%;border:3px solid var(--gold);object-fit:cover}
 
 /* Наступний крок */
 .next-step{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;border:2px solid var(--gold);background:linear-gradient(180deg,var(--card),var(--card-2));position:relative}
@@ -587,5 +589,3 @@ html[data-theme=dark] #toast{background:#f4ead3;color:#1a2233}
 #game-language{min-height:44px;max-width:100%;margin-inline-end:auto;font:inherit;font-size:.875rem;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 8px}
 .status-row #connection{flex:1 1 11rem;min-width:0;justify-content:flex-end}
 [data-view] span{overflow-wrap:anywhere}
-
-.journey-photo{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin:12px 0}

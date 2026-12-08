@@ -1,13 +1,13 @@
-const CACHE = 'familyquest-expedition-2';
-const SHELL = ['./', './index.html', './expedition.css', './language.js', './world-art.js', './wardrobe.js', './adventure.js', './config.js', './demo.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
-  './nunito-cyrillic-wght-normal.woff2', './nunito-latin-wght-normal.woff2',
-  './alegreya-cyrillic-700-normal.woff2', './alegreya-latin-700-normal.woff2',
-  './alegreya-cyrillic-800-normal.woff2', './alegreya-latin-800-normal.woff2',
+const CACHE = 'familyquest-expedition-3';
+const SHELL = ['./', './index.html', './expedition.css', './language.js', './world-art.js', './hero-fit.js', './wardrobe.js', './heroes/hero-layers.json', './adventure.js', './config.js', './demo.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
+  './fonts/nunito-cyrillic-wght-normal.woff2', './fonts/nunito-latin-wght-normal.woff2',
+  './fonts/alegreya-cyrillic-700-normal.woff2', './fonts/alegreya-latin-700-normal.woff2',
+  './fonts/alegreya-cyrillic-800-normal.woff2', './fonts/alegreya-latin-800-normal.woff2',
   './portraits/a.webp', './portraits/s.webp', './portraits/m.webp', './portraits/p.webp',
   './heroes/a.webp', './heroes/s.webp', './heroes/m.webp', './heroes/p.webp'];
 const WARDROBE = ['a', 's', 'm', 'p'].flatMap(profile =>
   ['scout', 'mage', 'builder', 'keeper'].flatMap(role =>
-    [`./heroes/${profile}-${role}.webp`, `./heroes/${profile}-${role}-coat.webp`]));
+    [`./heroes/${profile}-${role}.webp`, `./heroes/${profile}-${role}-coat.webp`, ...(role === 'builder' ? [] : [`./heroes/${profile}-${role}-cloak.webp`])]));
 // Оболонка обов'язкова; рисунки гардероба кешуються по одному, щоб відсутній файл не зривав встановлення.
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(async cache => {

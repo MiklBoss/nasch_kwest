@@ -167,18 +167,11 @@ function familyState() {
   const today = c => events.filter(e=>e.char===c && e.day===data.today).reduce((sum,e)=>sum+(Number(e.details.familySteps)||0),0);
   return {goal, total, remaining, achieved, pct, reachedCount, contribution, today};
 }
-function familyPhoto(goal) {
-  if (!/^https:\/\//i.test(goal.image)) return '';
-  const label = esc(gameContentText(goal.name));
-  return '<img class="journey-photo" src="' + esc(goal.image) + '" alt="' + label +
-    '" loading="lazy" referrerpolicy="no-referrer">';
-}
 function routeCard() {
   const f = familyState();
   if (!f) return `<section class="panel route-card"><p class="eyebrow">${icon('family')}${gameText("Наша спільна мрія")}</p><h2>${gameText("Нова мрія ще не обрана")}</h2><p class="muted">${gameText("Оберімо наступну пригоду разом. Батьки додадуть її до гри.")}</p></section>`;
   const mine = f.today(char);
   return `<section class="panel route-card"><div class="route-head"><div><p class="eyebrow">${icon('family')}${gameText("Наша спільна мрія")}</p><h2>${esc(gameContentText(f.goal.name))}</h2></div><button type="button" class="open-map" data-goto="family">${icon('family')}${gameText("Карта")}</button></div>
-    ${familyPhoto(f.goal)}
     ${drawRouteStrip({reachedCount:f.reachedCount, label:`${gameText("Маршрут родини:")} ${f.total} ${gameText("з")} ${f.goal.target} ${gameText("кроків")}`}).replace('<svg ', `<svg data-anim="route" data-to="${f.pct.toFixed(4)}" `)}
     <p class="route-numbers num"><strong>${f.total}</strong> ${gameText("з")} ${f.goal.target} ${gameText("кроків")} · ${f.achieved?gameText('Ми дійшли!'):`${gameText("залишилось")} ${f.remaining}`}</p>
     <p class="my-steps"><span>${gameText("Твої сімейні кроки сьогодні:")} <strong>${Math.min(mine,3)} ${gameText("з 3")}</strong></span><span>${gameText("Монети залишаються у тебе")}</span></p></section>`;
@@ -201,6 +194,7 @@ function render() {
   if(busy||!fresh)$('main').querySelectorAll('[data-action]').forEach(b=>b.disabled=true);
   if(questQueue.length)$('main').querySelectorAll('[data-action]:not([data-action="quest"])').forEach(b=>b.disabled=true);
   foldLists();
+  hydrateFigures($('main'), render);
   animateProgress();
   restoreFocus(focusKey);
 }
@@ -224,12 +218,12 @@ function outfitRows(d, role, equipped) {
   ];
   WARDROBE_SLOTS.forEach(slot => {
     const id = equipped[slot.id], item = wardrobeItem(id), isTrial = trial && trial.char===char && trial.slot===slot.id;
-    const fits = item && itemFits(item, role) && (slot.id!=='hand' || heroAnchors(char, role).hand);
+    const fits = item && itemFitsFigure(item, role, heroFitNow(`heroes/${char}-${role}.webp`));
     rows.push([slot.icon, slot.name, item ? (fits ? `<span class="${isTrial?'trial':''}">${esc(item.name)}${isTrial?gameText(' · приміряєш'):''}</span>` : `<span class="none">${esc(item.name)} ${gameText("не підходить до цієї пози")}</span>`) : gameText('<span class="slot-value none">Вільно</span>')]);
   });
   const tool = (gear.tool.find(([id])=>id===d.tool)||[])[1], badge = (gear.badge.find(([id])=>id===d.badge)||[])[1];
   const title = (((data.cosmetics[char]||{}).title||[]).find(t=>t.id===d.title)||{}).name;
-  rows.push(['lantern', gameText('Предмет героя'), d.tool==='none'||!tool ? gameText('<span class="slot-value none">Без предмета</span>') : esc(tool) + (equipped.hand ? gameText(' <small>(у руці зараз річ з гардероба)</small>') : !heroAnchors(char, role).hand ? gameText(' <small>(у цій позі руки зайняті)</small>') : '')]);
+  rows.push(['lantern', gameText('Предмет героя'), d.tool==='none'||!tool ? gameText('<span class="slot-value none">Без предмета</span>') : esc(tool) + (equipped.hand ? gameText(' <small>(у руці зараз річ з гардероба)</small>') : !itemFitsFigure({slot:'hand'}, role, heroFitNow(`heroes/${char}-${role}.webp`)) ? gameText(' <small>(у цій позі руки зайняті)</small>') : '')]);
   rows.push(['star', gameText('Знак героя'), d.badge==='none'||!badge ? gameText('<span class="slot-value none">Без прикраси</span>') : esc(badge)]);
   rows.push(['level', gameText('Титул'), title ? esc(gameContentText(title)) : gameText('<span class="slot-value none">Без титулу</span>')]);
   return `<ul class="outfit-list">${rows.map(([ic, name, value])=>`<li>${icon(ic==='hero'?'hero':ic)}<div><span class="slot-name">${name}</span><span class="slot-value">${value}</span></div></li>`).join('')}</ul>`;
@@ -244,7 +238,7 @@ function wardrobeCards(d, role) {
   const state = wardrobeLoad(char);
   const tabs = WARDROBE_SLOTS.map(slot=>`<button type="button" data-wardrobe="tab" data-slot="${slot.id}" aria-pressed="${wardrobeTab===slot.id}">${icon(slot.icon)}<span>${slot.name}${state.equipped[slot.id]?gameText('<span class="slot-dot" title="Є надягнута річ"></span>'):''}</span></button>`).join('');
   const items = WARDROBE_ITEMS.filter(item=>item.slot===wardrobeTab).map(item=>{
-    const unlocked = itemUnlocked(item, d.xp, state), fits = itemFits(item, role) && (item.slot!=='hand' || !!heroAnchors(char, role).hand);
+    const unlocked = itemUnlocked(item, d.xp, state), fits = itemFitsFigure(item, role, heroFitNow(`heroes/${char}-${role}.webp`));
     const worn = state.equipped[item.slot]===item.id, trying = trial && trial.char===char && trial.id===item.id;
     const status = !fits ? `<span class="item-state no">${icon('x')}${gameText("Не підходить до пози")} ${ROLE_POSES[role]}</span>`
       : worn ? `<span class="item-state ok">${icon('check')}${gameText("Надягнуто")}</span>`
@@ -329,7 +323,7 @@ function renderFamily(d) {
   return `<div class="page-title"><div><p class="eyebrow">${icon('family')}${gameText("Карта родини")}</p><h1>${esc(gameContentText(f.goal.name))}</h1><p>${f.achieved?gameText('Ми це зробили! Обираємо дату разом.'):gameText('Пливемо всі разом: кожен крок рухає наш корабель.')}</p></div></div>
   <div class="family-layout"><section class="panel map-panel">${map}</section>
   <div class="stack"><section class="panel goal-panel"><div class="goal-count"><span class="big num">${f.total}</span><span class="of">${gameText("з")} ${f.goal.target} ${gameText("сімейних кроків")}</span><span class="left">${f.achieved?`${icon('star')} ${gameText("Мету досягнуто")}`:`${gameText("Залишилось")} ${steps(f.remaining)}`}</span></div><div class="track" role="progressbar" aria-label="${gameText("Прогрес сімейної мети")}" aria-valuemin="0" aria-valuemax="${f.goal.target}" aria-valuenow="${Math.min(f.total,f.goal.target)}"><span style="width:${(f.pct*100).toFixed(1)}%"></span></div>
-  ${familyPhoto(f.goal)}<h2 style="margin-top:8px">${gameText("Етапи маршруту")}</h2><ol class="stage-list">${stages}</ol></section>
+  <h2 style="margin-top:8px">${gameText("Етапи маршруту")}</h2><ol class="stage-list">${stages}</ol></section>
   <section class="panel" style="margin-top:14px"><h2>${gameText("Кожен крок важливий")}</h2><ul class="crew" style="margin-top:10px">${crew}</ul><p class="rule" style="margin:12px 0 0">${gameText("Перші три справи кожного за день наближають мрію. У подорож їдемо всі. Прогрес не згорає, монети залишаються у вас.")}</p></section></div></div>`;
 }
 
@@ -627,7 +621,7 @@ function wardrobeAction(button) {
     return;
   }
   const item = wardrobeItem(button.dataset.item);
-  if (!item || !itemFits(item, role)) return;
+  if (!item || !itemFitsFigure(item, role, heroFitNow(`heroes/${char}-${role}.webp`))) return;
   if (kind === 'try') {
     trial = { char, slot: item.slot, id: item.id };
     render();
